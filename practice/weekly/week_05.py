@@ -123,12 +123,30 @@ A valid BST: left subtree < node < right subtree (all nodes, not just direct chi
   v2. Inorder traversal        — O(n) time  O(n) space  [inorder of BST must be sorted]
 """
 def is_valid_bst_v1(root: TreeNode) -> bool:
-    pass
+    def dfs(node, min_val, max_val):
+        if not node:
+            return True
+        if node.val <= min_val or node.val >= max_val:
+            return False
+        return dfs(node.left, min_val, node.val) and dfs(node.right, node.val, max_val)
+    
+    return dfs(root, float('-inf'), float('inf'))
 
 def is_valid_bst_v2(root: TreeNode) -> bool:
-    pass
+    stack = []
+    prev =  float('-inf')
+    node = root
 
-
+    while stack or node:
+        while node:
+            stack.append(node)
+            node = node.left
+        node = stack.pop()
+        if node.val <= prev:
+            return False
+        prev = node.val
+        node = node.right
+    return True
 """
 Day 4 — LeetCode #39 Combination Sum
 
@@ -143,10 +161,40 @@ candidates=[2,3],     target=6 → [[2,2,2],[2,4] wait: [2,2,2],[3,3]]
   v2. Backtracking + sort  — O(n^(t/m)) time  O(t/m) space  [prune early with sorted input]
 """
 def combination_sum_v1(candidates: list[int], target: int) -> list[list[int]]:
-    pass
+    result = []
 
+    def backtrtacking (start, current, remaining):
+        if remaining == 0:
+            result.append(current[:])
+            return 
+        if remaining < 0:
+            return
+        for i in range(start, len(candidates)):
+            current.append(candidates[i])
+            backtrtacking(i, current, remaining-candidates[i])
+            current.pop()
+    backtrtacking(0,[],target)
+    return result
+    
 def combination_sum_v2(candidates: list[int], target: int) -> list[list[int]]:
-    pass
+    candidates = sorted(candidates)
+    result = []
+    def backtacking(start, current, remaining):
+        if remaining == 0:
+            result.append(current[:])
+            return
+        if remaining < 0:
+            return
+
+        for i in range(start, len (candidates)):
+            if candidates[i] > remaining:
+                break
+            current.append(candidates[i])
+            backtacking(i, current, remaining - candidates[i])
+            current.pop()
+
+    backtacking(0,[],target)
+    return result
 
 
 """
