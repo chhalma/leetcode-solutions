@@ -212,7 +212,21 @@ nums=[7,7,7,7]             → 1
   v2. Binary search   — O(n log n)   O(n) space  [patience sorting / tails array]
 """
 def length_of_lis_v1(nums: list[int]) -> int:
-    pass
+    dp = [1]*len(nums)
+    
+    for i in range(1, len(nums)):
+        for j in range(i):
+            if nums[j]<nums[i]:
+                dp[i] =  max(dp[i],dp[j]+1)
+    return max(dp)
 
+from bisect import bisect_left
 def length_of_lis_v2(nums: list[int]) -> int:
-    pass
+    tails = []
+    for n in nums:
+        i = bisect_left(tails,n)
+        if i == len(tails):
+            tails.append(n)
+        else:
+            tails[i] = n
+    return len(tails)
