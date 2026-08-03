@@ -172,8 +172,18 @@ Given an array of distinct integers, return all possible permutations.
 nums=[1,2,3] → [[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]]
 """
 def permute(nums: list[int]) -> list[list[int]]:
-    pass
+    result = []
 
+    def backtracking(current,remaining):
+        if not remaining:
+            result.append(current[:])
+        else:
+            for i in range(len(remaining)):
+                current.append(remaining[i])
+                backtracking(current, remaining[:i] + remaining[i+1:])
+                current.pop()
+    backtracking([],nums)
+    return result
 
 """
 #238 Product of Array Except Self  [Medium]
@@ -184,7 +194,16 @@ product of all elements except itself. Must be O(n) time, no division.
 nums=[1,2,3,4] → [24,12,8,6]
 """
 def product_except_self(nums: list[int]) -> list[int]:
-    pass
+    left = [1]*len(nums)
+    right = [1]*len(nums)
+
+    for i in range(1,len(nums)):
+        left[i] = left[i-1] * nums[i-1]
+
+    for i in range(len(nums)-2,-1,-1):
+        right[i] *=  right[i+1]* nums[i+1]
+
+    return [left[i]* right[i] for i in range(len(nums))]
 
 
 """
@@ -200,8 +219,27 @@ nums=[4,5,6,7,0,1,2], target=0 → 4
 nums=[4,5,6,7,0,1,2], target=3 → -1
 """
 def search(nums: list[int], target: int) -> int:
-    pass
+    left = 0
+    right = len(nums)-1
 
+    while left <= right:
+        mid = (left+right)//2
+        if target == nums[mid]:
+            return mid
+        if nums[left] <= nums[mid]:
+            if nums[left] <= target < nums[mid]:
+                right = mid-1
+            else:
+                left = mid+1
+
+        else:
+            if nums[right] >= target > nums[mid]:
+                left = mid+1
+            else:
+                right = mid -1
+
+    return -1
+        
 
 """
 #98 Validate Binary Search Tree  [Medium]
@@ -213,7 +251,16 @@ Given a binary tree, determine if it is a valid BST.
   1   3  → True
 """
 def is_valid_bst(root: TreeNode) -> bool:
-    pass
+
+    
+    def bfs(node,min_val,max_val):
+        if not node:
+            return True
+        if node.val <= min_val or node.val >= max_val:
+            return False
+        return  bfs(node.left, min_val, node.val) and bfs(node.right, node.val, max_val)
+    return bfs(root, float('-inf'), float('inf'))
+        
 
 
 """
@@ -229,7 +276,21 @@ Same number can be used unlimited times.
 candidates=[2,3,6,7], target=7 → [[2,2,3],[7]]
 """
 def combination_sum(candidates: list[int], target: int) -> list[list[int]]:
-    pass
+    result = []
+    def backtracking(start, current, remaining):
+        if remaining == 0:
+            result.append(current[:])
+            return
+        if remaining < 0:
+            return
+
+        for i in range(len(candidates)):
+            current.append(candidates[i])
+            backtracking(i, current, remaining - candidates[i])
+            current.pop()
+
+    backtracking(0, [], target)
+    return result
 
 
 """
@@ -240,4 +301,8 @@ Return the length of the longest strictly increasing subsequence.
 nums=[10,9,2,5,3,7,101,18] → 4
 """
 def length_of_lis(nums: list[int]) -> int:
-    pass
+    result = [1]*len(nums)
+    for i in range(1,len(nums)):
+        if nums[i] > nums[i-1]:
+            nums[i] += 1
+        else: 
