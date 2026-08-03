@@ -83,7 +83,7 @@ from collections import deque
 
 def level_order(root: TreeNode) -> list[list[int]]:
     if not root:
-        retrn []
+        return []
     queue = deque([root])
     result = []
     while queue:
