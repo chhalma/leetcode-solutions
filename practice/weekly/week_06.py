@@ -284,7 +284,7 @@ def combination_sum(candidates: list[int], target: int) -> list[list[int]]:
         if remaining < 0:
             return
 
-        for i in range(len(candidates)):
+        for i in range(start, len(candidates)):
             current.append(candidates[i])
             backtracking(i, current, remaining - candidates[i])
             current.pop()
@@ -303,6 +303,7 @@ nums=[10,9,2,5,3,7,101,18] → 4
 def length_of_lis(nums: list[int]) -> int:
     result = [1]*len(nums)
     for i in range(1,len(nums)):
-        if nums[i] > nums[i-1]:
-            nums[i] += 1
-        else: 
+        for j in range(i):
+            if nums[j] < nums[i]:
+                result[i] =  max(result[i], result[j]+1)
+    return max(result)
