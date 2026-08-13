@@ -214,7 +214,24 @@ def three_sum_v1(nums: list[int]) -> list[list[int]]:
     return result
 
 def three_sum_v2(nums: list[int]) -> list[list[int]]:
-    pass
+    nums.sort()
+    result = []
+
+    for i in range(len(nums)):
+        if i > 0 and nums[i] == nums[i-1]:
+            continue
+
+        seen = set()
+        for j in range(i+1, len(nums)):
+            third = -nums[i] - nums[j]
+
+            if third in seen:
+                result.append([nums[i], third, nums[j]])
+                while j+1 < len(nums) and nums[j] == nums[j+1]:
+                    j += 1
+            seen.add(nums[j])
+
+    return result
 
 
 """
