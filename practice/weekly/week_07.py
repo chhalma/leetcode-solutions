@@ -204,7 +204,7 @@ def three_sum_v1(nums: list[int]) -> list[list[int]]:
             sum = nums[i] + nums[left] +nums[right]
             if sum == 0:
                 result.append([nums[i],nums[left] ,nums[right]])
-                left += 0
+                left += 1
                 while left < right and nums[left] == nums[left-1]:
                     left += 1
             elif sum < 0:
