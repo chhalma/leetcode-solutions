@@ -245,10 +245,21 @@ nums=[1,2,3,5]  → False
 
 2 versions to solve:
   v1. DP (bottom-up)  — O(n×sum) time  O(sum) space  [dp[j] = can we make sum j]
-  v2. DP (top-down)   — O(n×sum) time  O(n×sum) space [memo with (index, remaining)]
+  
 """
 def can_partition_v1(nums: list[int]) -> bool:
-    pass
+    total = 0
+    total = sum(nums)
+    if total%2 != 0:
+        return False
+    else:
+        target = total//2
+        dp = [False] * (target+1)
+        dp[0] = True
 
-def can_partition_v2(nums: list[int]) -> bool:
-    pass
+        for num in nums:
+            for j in range(target, num-1, -1):
+                dp[j] =  dp[j] or dp[j-num]
+    return dp[target]
+
+    
