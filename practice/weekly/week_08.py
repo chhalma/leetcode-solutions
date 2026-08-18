@@ -61,11 +61,51 @@ class ListNode:
         self.val = val
         self.next = next
 
+import heapq
 def merge_k_lists_v1(lists: list[ListNode]) -> ListNode:
-    pass
+    dummy = ListNode(0)
+    curr =  dummy
+    heap = []
+    for i, node in enumerate(lists):
+        if node:
+            heapq.heappush(heap, (node.val, i, node))
+    while heap:
+        val, i, node =  heapq.heappop(heap)
+        curr.next =  node
+        curr =  curr.next
+        if node.next:
+            heapq.heappush(heap, ( node.next.val, i, node.next))
+
+    return dummy.next
+        
 
 def merge_k_lists_v2(lists: list[ListNode]) -> ListNode:
-    pass
+    if not lists:
+        return None
+
+    while len(lists) > 1:
+        merged = []
+        for i in range(0,len(lists),2):
+            l1 = lists[i]
+            l2 = lists[i+1] if i+1 < len(lists) else None
+            merged.append(merge_two_lists(l1,l2))
+        lists = merged
+    return lists[0]
+
+def merge_two_lists(l1,l2):
+    dummy = ListNode(0)
+    curr = dummy
+    while l1 and l2:
+        if l1.val < l2.val:
+            curr.next = l1
+            l1 = l1.next
+        else:
+            curr.next = l2
+            l2 = l2.next
+    curr.next = l1 or l2
+    return dummy.next
+
+
 
 
 """
