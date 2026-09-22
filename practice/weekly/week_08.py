@@ -105,9 +105,6 @@ def merge_two_lists(l1,l2):
     curr.next = l1 or l2
     return dummy.next
 
-
-
-
 """
 Day 3 — LeetCode #79 Word Search
 
@@ -127,10 +124,54 @@ word="ABCB"   → False
   v2. Same + early exit — O(m×n×4^L) time  O(L) space  [check letter frequency first]
 """
 def word_search_v1(board: list[list[str]], word: str) -> bool:
-    pass
-
+    row = len(board)
+    col = len(board[0])
+   
+    if not board:
+        return True
+    def dfs(r,c,i):
+        if i == len(word):
+            return True
+        if r < 0  or c< 0 or r>= row or c >= col or board[r][c] != word[i]:
+            return False
+        tmp =  board[r][c]
+        board[r][c] = "#"
+        found = (dfs(r+1,c,i+1)) or dfs(r-1,c,i+1) or dfs(r,c+1,i+1) or dfs(r,c-1,i+1)
+        board[r][c] = tmp
+        return found
+    
+    for r in range(row):
+        for c in range(col):
+            if dfs(r,c, 0):
+                return True
+    return False
+from collections import Counter
 def word_search_v2(board: list[list[str]], word: str) -> bool:
-    pass
+    board_count = Counter( c for row in board for c in row)
+    word_count =  Counter(word)
+
+    for c,count in  word_count.items():
+        if board_count[c] < count:
+            return False
+
+    row,col =  len(board), len(board[0])
+    def dfs(r,c,i):
+        if i == len(word):
+            return True
+        if r < 0  or r >= row or c < 0 or c >= col or board[r][c] != word[i] :
+            return False
+        tmp = board[r][c]
+        board[r][c] =  '#'
+        found =  dfs(r+1,c, i+1) or dfs (r-1,c,i+1) or dfs(r,c+1, i+1) or dfs(r,c-1, i+1)
+        board[r][c] = tmp
+        return found
+
+    for r in range(row):
+        for c in range(col):
+            if dfs(r,c,0):
+                return True
+    return False
+         
 
 
 """
@@ -147,10 +188,29 @@ Rotate an n×n matrix 90 degrees clockwise in-place.
   v2. Layer by layer rotation   — O(n²) time  O(1) space  [rotate 4 cells at a time]
 """
 def rotate_v1(matrix: list[list[int]]) -> None:
-    pass
+    row,col =  len(matrix), len(matrix[0])
+    for r in range(row):
+        for c in range(r+1,col):
+            matrix[r][c],matrix[c][r] = matrix[c][r],matrix[r][c]
+    for r in range(row):
+        for c in range(col//2):
+            matrix[r][c], matrix[r][col-1-c] = matrix[r][col-1-c], matrix[r][c]
+    return matrix        
+     
 
 def rotate_v2(matrix: list[list[int]]) -> None:
-    pass
+    n= len(matrix)
+
+    for r in range(n//2):
+        for c in range(r, n-1-r):
+            temp = matrix[r][c]
+            matrix[r][c] = matrix[n-1-c][r]
+            matrix[n-1-c][r]=matrix[n-1-r][n-1-c]
+            matrix[n-1-r][n-1-c]=matrix[c][n-1-r]
+            matrix[c][n-1-r] = temp
+            
+    return matrix
+
 
 
 """
@@ -168,7 +228,31 @@ s="catsandog",  wordDict=["cats","dog","sand","and","cat"] → False
   v2. DP top-down     — O(n²) time  O(n) space  [memo + recursion]
 """
 def word_break_v1(s: str, wordDict: list[str]) -> bool:
-    pass
+    word_set = set(wordDict)
+    dp = [False]*(len(s)+1)
+    dp[0] = True
+
+    for i in range(1, len(s)+1):
+        for j in range(i):
+            if dp[j] and s[j:i] in word_set:
+                dp[i] = True
+                break
+    return dp[len(s)] 
 
 def word_break_v2(s: str, wordDict: list[str]) -> bool:
-    pass
+    word_set = set(wordDict)
+    memo = {}
+
+    def dfs(i):
+        if i ==len(s):
+            return True
+        if i in memo:
+            return memo[i]
+        for j in range(i+1,len(s)+1):
+            if s[i:j] in word_set and dfs(j):
+                memo[i] = True
+                return True
+
+        memo[i]=False
+        return False
+    return dfs(0)  
