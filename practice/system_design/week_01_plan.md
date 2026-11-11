@@ -1,4 +1,4 @@
-# Week 10: System Design Intensive
+# System Design Week 1: Intensive
 
 This five-day week is focused entirely on system design interview preparation. Spend about 90 minutes per day: 20 minutes learning or reviewing, 50 minutes designing, and 20 minutes explaining your decisions out loud.
 

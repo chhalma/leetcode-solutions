@@ -74,13 +74,27 @@ class LRUCacheList:
 # ─────────────────────────────────────────────────────────────
 class LRUCacheOrdered:
     def __init__(self, capacity: int):
-        pass
-
+        self.capacity = capacity
+        self.cache = OrderedDict()
+       
     def get(self, key: int) -> int:
-        pass
+        if key in self.cache:
+            self.cache.move_to_end(key)
+            return self.cache[key]
+        else:
+            return -1
 
     def put(self, key: int, value: int) -> None:
-        pass
+        if self.capacity == 0:
+            return
+        if key in self.cache:
+            self.cache.move_to_end(key)
+            self.cache[key] = value
+        elif len(self.cache) == self.capacity:
+            self.cache.popitem(last=False)
+            self.cache[key] = value
+        else:
+            self.cache[key] = value
 
 
 # ─────────────────────────────────────────────────────────────
@@ -89,19 +103,58 @@ class LRUCacheOrdered:
 # ─────────────────────────────────────────────────────────────
 class Node:
     def __init__(self, key: int = 0, value: int = 0):
-        pass
-
+        self.key = key
+        self.value = value
+        self.next = None
+        self.prev = None
 
 class LRUCacheLinked:
-    def __init__(self, capacity: int):
-        pass
+    def __init__(self, capacity:int):
+        self.capacity =  capacity
+        self.cache : dict[int,Node] = {}
+        self.head = Node()
+        self.tail = Node()
+        self.head.next =  self.tail
+        self.tail.prev = self.head
 
-    def get(self, key: int) -> int:
-        pass
+    def _remove(self, node):
+        node.prev.next =  node.next
+        node.next.prev =  node.prev
 
-    def put(self, key: int, value: int) -> None:
-        pass
+    def _add_to_last(self, node):
+        node.prev = self.tail.prev
+        node.next =  self.tail
+        self.tail.prev.next = node
+        self.tail.prev = node
 
+    def get(self,key:int)->int:
+        if key not in self.cache:
+            return -1
+        node = self.cache[key]
+        self._remove(node)
+        self._add_to_last(node)
+        return node.value
+    
+    def put(self, key:int, value:int) ->None:
+        if self.capacity == 0:
+            return
+
+        if key in self.cache:
+            node =  self.cache[key]
+            node.value = value
+            self._remove(node)
+            self._add_to_last(node)
+            self.cache[key] = node  
+            return   
+        if len(self.cache) == self.capacity:
+            oldest  = self.head.next
+            self._remove(oldest)
+            del self.cache[oldest.key]
+
+        node = Node(key,value)
+        self._add_to_last(node)
+        self.cache[key] = node  
+                
 
 # ─────────────────────────────────────────────────────────────
 # Tests — do not edit
