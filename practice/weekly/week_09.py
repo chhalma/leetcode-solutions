@@ -97,8 +97,29 @@ Given heights of vertical lines, find two lines that hold the most water.
 
 heights=[1,8,6,2,5,4,8,3,7] → 49
 """
-def max_water(heights: list[int]) -> int:
-    pass
+def max_water_brute(heights: list[int]) -> int:
+    max_area = 0
+
+    for i in range(len(heights)-1):
+        for j in range(i+1,len(heights)):
+            width = j-i
+            height = min(heights[i],heights[j])
+            max_area = max(max_area,width*height)
+    return max_area
+
+def max_water(heights:list[int]) -> int:
+    left = 0 
+    right = len(heights)-1
+    max_area = 0
+    while left < right:
+        h = min(heights[left],heights[right])
+        w = right - left
+        max_area = max(max_area, h*w)
+        if heights[left] <= heights[right]:
+            left += 1
+        else:
+            right -= 1
+    return max_area
 
 
 """
@@ -108,9 +129,39 @@ Given an array, return all unique triplets that sum to zero.
 
 nums=[-1,0,1,2,-1,-4] → [[-1,-1,2],[-1,0,1]]
 """
+def three_sum_brute(nums: list[int]) -> list[list[int]]:
+    seen = set()
+    for i in range(len(nums)-2):
+        for j in range(i+1,len(nums)-1):
+            for k in range(j+1,len(nums)):
+                if nums[i]+nums[j]+nums[k] == 0:
+                    triplet = tuple(sorted([nums[i],nums[j],nums[k]]))
+                    seen.add(triplet)
+    return [list(t) for t in seen]
+        
 def three_sum(nums: list[int]) -> list[list[int]]:
-    pass
-
+    nums.sort()
+    res = []
+    for i in range(len(nums)-2):
+        if i >0 and nums[i] == nums[i-1]:
+            continue
+        l = i+1
+        r = len(nums)-1
+        while l < r :
+            if nums[i] + nums[l] + nums[r] == 0:
+                res.append([ nums[i] , nums[l] , nums[r]])
+                l += 1
+                r -= 1
+                while l < r and nums[l] == nums[l - 1]:
+                    l += 1
+            else:
+                if nums[l]+nums[r] + nums[i] > 0:
+                    r -= 1
+                else:
+                    l += 1
+                   
+    
+    return res
 
 """
 Day 3
